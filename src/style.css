@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "tailwindcss-primeui";
+
+:root {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--p-surface-0);
+  color: var(--p-surface-900);
+}
+
+.dark body {
+  background: var(--p-surface-950);
+  color: var(--p-surface-0);
+}
