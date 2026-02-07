@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "tailwindcss-primeui";
 
+@layer primevue {
+  :root {
+    --p-text-muted: color-mix(in oklab, var(--p-surface-700), transparent 25%);
+  }
+}
+
 :root {
   font-family: "Space Grotesk", system-ui, sans-serif;
 }

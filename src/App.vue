@@ -75,40 +75,105 @@
         >
           {{ (error as Error).message }}
         </div>
-        <div v-else class="grid gap-4 sm:grid-cols-2">
-          <Card v-for="person in people" :key="person.id">
-            <template #title>
-              <div class="flex items-center justify-between gap-3">
-                <span>{{ person.name }}</span>
-                <Tag :value="person.active ? 'Active' : 'Inactive'" :severity="person.active ? 'success' : 'secondary'" />
-              </div>
+        <div v-else>
+          <DataTable
+            v-model:filters="filters"
+            :value="people"
+            dataKey="id"
+            stripedRows
+            scrollable
+            tableStyle="min-width: 48rem"
+            filterDisplay="row"
+            :globalFilterFields="['name', 'role', 'id']"
+          >
+            <template #header>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="font-semibold text-surface-700 dark:text-surface-100">People</div>
+  <IconField class="w-full sm:w-64">
+    <InputIcon class="pi pi-search" />
+    <InputText v-model="filters.global.value" placeholder="Search" class="w-full" />
+  </IconField>              </div>
             </template>
-            <template #content>
-              <div class="space-y-1 text-sm text-surface-600 dark:text-surface-300">
-                <p><span class="font-semibold">Role:</span> {{ person.role }}</p>
-                <p><span class="font-semibold">ID:</span> {{ person.id }}</p>
-              </div>
-            </template>
-            <template #footer>
-              <div class="flex flex-wrap gap-2">
-                <Button
-                  :label="person.active ? 'Deactivate' : 'Activate'"
-                  severity="secondary"
-                  outlined
-                  :loading="updatePerson.isPending.value"
-                  @click="toggleActive(person)"
+
+            <Column field="name" header="Name" sortable filter filterMatchMode="contains" :showFilterMenu="false">
+              <template #filter="{ filterModel, filterCallback }">
+                <InputText
+                  v-model="filterModel.value"
+                  class="w-full"
+                  placeholder="Name"
+                  @input="filterCallback()"
                 />
-                <Button
-                  label="Remove"
-                  icon="pi pi-trash"
-                  severity="danger"
-                  outlined
-                  :loading="deletePerson.isPending.value"
-                  @click="removePerson(person.id)"
+              </template>
+            </Column>
+            <Column field="role" header="Role" sortable filter filterMatchMode="contains" :showFilterMenu="false">
+              <template #filter="{ filterModel, filterCallback }">
+                <Dropdown
+                  v-model="filterModel.value"
+                  :options="roleOptions"
+                  placeholder="Role"
+                  class="w-full"
+                  showClear
+                  @change="filterCallback()"
                 />
-              </div>
-            </template>
-          </Card>
+              </template>
+            </Column>
+            <Column field="active" header="Status" sortable filter filterMatchMode="equals" :showFilterMenu="false">
+              <template #body="{ data }">
+                <Tag :value="data.active ? 'Active' : 'Inactive'" :severity="data.active ? 'success' : 'secondary'" />
+              </template>
+              <template #filter="{ filterModel, filterCallback }">
+                <ButtonGroup>
+                  <Button
+                    v-for="option in statusOptions"
+                    :key="option.label"
+                    :label="option.label"
+                    size="small"
+                    :severity="option.value === true ? 'success' : option.value === false ? 'danger' : 'secondary'"
+                    :outlined="filterModel.value !== option.value"
+                    @click="
+                      () => {
+                        filterModel.value = option.value
+                        filterCallback()
+                      }
+                    "
+                  />
+                </ButtonGroup>
+              </template>
+            </Column>
+            <Column field="id" header="ID" sortable filter filterMatchMode="contains" :showFilterMenu="false">
+              <template #filter="{ filterModel, filterCallback }">
+                <InputText
+                  v-model="filterModel.value"
+                  class="w-full"
+                  placeholder="ID"
+                  @input="filterCallback()"
+                />
+              </template>
+            </Column>
+            <Column header="Actions" style="width: 14rem">
+              <template #body="{ data }">
+                <div class="flex flex-wrap gap-2">
+                  <Button
+                    :label="data.active ? 'Deactivate' : 'Activate'"
+                    severity="secondary"
+                    outlined
+                    size="small"
+                    :loading="updatePerson.isPending.value"
+                    @click="toggleActive(data)"
+                  />
+                  <Button
+                    label="Remove"
+                    icon="pi pi-trash"
+                    severity="danger"
+                    outlined
+                    size="small"
+                    :loading="deletePerson.isPending.value"
+                    @click="removePerson(data.id)"
+                  />
+                </div>
+              </template>
+            </Column>
+          </DataTable>
         </div>
       </Panel>
     </div>
@@ -169,6 +234,24 @@ const updatePerson = useUpdatePerson()
 const deletePerson = useDeletePerson()
 
 const people = computed(() => data.value ?? [])
+const filters = ref({
+  global: { value: null, matchMode: 'contains' },
+  name: { value: null, matchMode: 'contains' },
+  role: { value: null, matchMode: 'contains' },
+  id: { value: null, matchMode: 'contains' },
+  active: { value: null, matchMode: 'equals' }
+})
+
+const statusOptions = [
+  { label: 'All', value: null },
+  { label: 'Active', value: true },
+  { label: 'Inactive', value: false }
+]
+
+const roleOptions = computed(() => {
+  const roles = new Set(people.value.map((person) => person.role))
+  return Array.from(roles).sort()
+})
 
 const addRandomPerson = () => {
   const name = namePool[Math.floor(Math.random() * namePool.length)]
