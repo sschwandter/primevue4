@@ -10,7 +10,7 @@ import Toolbar from 'primevue/toolbar'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import InputText from 'primevue/inputtext'
-import Dropdown from 'primevue/dropdown'
+import Select from 'primevue/select'
 import ButtonGroup from 'primevue/buttongroup'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
@@ -45,7 +45,7 @@ app.component('Toolbar', Toolbar)
 app.component('DataTable', DataTable)
 app.component('Column', Column)
 app.component('InputText', InputText)
-app.component('Dropdown', Dropdown)
+app.component('Select', Select)
 app.component('ButtonGroup', ButtonGroup)
 app.component('IconField', IconField)
 app.component('InputIcon', InputIcon)

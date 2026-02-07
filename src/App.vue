@@ -1,23 +1,18 @@
 <template>
   <main class="min-h-screen">
     <div class="mx-auto flex min-h-screen max-w-5xl flex-col justify-center gap-6 px-6 py-16">
-    <Toolbar>
-      <template #start>
-        <Tag value="PrimeVue + Tailwind" icon="pi pi-sparkles" />
-      </template>
-      <template #end>
-        <div class="flex items-center gap-2">
-          <Button
-            :label="isDark ? 'Light' : 'Dark'"
-            :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'"
-            severity="secondary"
-            outlined
-            @click="toggleTheme"
-          />
-          <Button label="Get started" icon="pi pi-arrow-right" iconPos="right" />
-        </div>
-      </template>
-    </Toolbar>
+      <Toolbar>
+        <template #start>
+          <Tag value="PrimeVue + Tailwind" icon="pi pi-sparkles" />
+        </template>
+        <template #end>
+          <div class="flex items-center gap-2">
+            <Button :label="isDark ? 'Light' : 'Dark'" :icon="isDark ? 'pi pi-sun' : 'pi pi-moon'" severity="secondary"
+              outlined @click="toggleTheme" />
+            <Button label="Get started" icon="pi pi-arrow-right" iconPos="right" />
+          </div>
+        </template>
+      </Toolbar>
 
       <Card>
         <template #title>Build fast, ship polished interfaces.</template>
@@ -49,72 +44,43 @@
             <span class="text-surface-500 dark:text-surface-300">Cache + dedupe + mutations with mocked backend.</span>
           </div>
           <div class="flex items-center gap-2">
-            <Button
-              label="Refetch"
-              icon="pi pi-refresh"
-              severity="secondary"
-              outlined
-              :loading="isFetching"
-              @click="refetch"
-            />
-            <Button
-              label="Add Person"
-              icon="pi pi-user-plus"
-              :loading="createPerson.isPending.value"
-              @click="addRandomPerson"
-            />
+            <Button label="Refetch" icon="pi pi-refresh" severity="secondary" outlined :loading="isFetching"
+              @click="async () => { await refetch() }" />
+            <Button label="Add Person" icon="pi pi-user-plus" :loading="createPerson.isPending.value"
+              @click="addRandomPerson" />
           </div>
         </div>
 
-        <div v-if="isLoading" class="rounded border border-dashed p-6 text-center text-sm text-surface-500 dark:text-surface-300">
+        <div v-if="isLoading"
+          class="rounded border border-dashed p-6 text-center text-sm text-surface-500 dark:text-surface-300">
           Loading people…
         </div>
-        <div
-          v-else-if="isError"
-          class="rounded border border-red-200 bg-red-50 p-6 text-center text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10"
-        >
+        <div v-else-if="isError"
+          class="rounded border border-red-200 bg-red-50 p-6 text-center text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10">
           {{ (error as Error).message }}
         </div>
         <div v-else>
-          <DataTable
-            v-model:filters="filters"
-            :value="people"
-            dataKey="id"
-            stripedRows
-            scrollable
-            tableStyle="min-width: 48rem"
-            filterDisplay="row"
-            :globalFilterFields="['name', 'role', 'id']"
-          >
+          <DataTable v-model:filters="filters" :value="people" dataKey="id" stripedRows scrollable
+            tableStyle="min-width: 48rem" filterDisplay="row" :globalFilterFields="['name', 'role', 'id']">
             <template #header>
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="font-semibold text-surface-700 dark:text-surface-100">People</div>
-  <IconField class="w-full sm:w-64">
-    <InputIcon class="pi pi-search" />
-    <InputText v-model="filters.global.value" placeholder="Search" class="w-full" />
-  </IconField>              </div>
+                <IconField class="w-full sm:w-64">
+                  <InputIcon class="pi pi-search" />
+                  <InputText v-model="filters.global.value" placeholder="Search" class="w-full" />
+                </IconField>
+              </div>
             </template>
 
             <Column field="name" header="Name" sortable filter filterMatchMode="contains" :showFilterMenu="false">
               <template #filter="{ filterModel, filterCallback }">
-                <InputText
-                  v-model="filterModel.value"
-                  class="w-full"
-                  placeholder="Name"
-                  @input="filterCallback()"
-                />
+                <InputText v-model="filterModel.value" class="w-full" placeholder="Name" @input="filterCallback()" />
               </template>
             </Column>
             <Column field="role" header="Role" sortable filter filterMatchMode="contains" :showFilterMenu="false">
               <template #filter="{ filterModel, filterCallback }">
-                <Dropdown
-                  v-model="filterModel.value"
-                  :options="roleOptions"
-                  placeholder="Role"
-                  class="w-full"
-                  showClear
-                  @change="filterCallback()"
-                />
+                <Select v-model="filterModel.value" :options="roleOptions" placeholder="Role" class="w-full" showClear
+                  @change="filterCallback()" />
               </template>
             </Column>
             <Column field="active" header="Status" sortable filter filterMatchMode="equals" :showFilterMenu="false">
@@ -123,53 +89,29 @@
               </template>
               <template #filter="{ filterModel, filterCallback }">
                 <ButtonGroup>
-                  <Button
-                    v-for="option in statusOptions"
-                    :key="option.label"
-                    :label="option.label"
-                    size="small"
+                  <Button v-for="option in statusOptions" :key="option.label" :label="option.label" size="small"
                     :severity="option.value === true ? 'success' : option.value === false ? 'danger' : 'secondary'"
-                    :outlined="filterModel.value !== option.value"
-                    @click="
+                    :outlined="filterModel.value !== option.value" @click="
                       () => {
                         filterModel.value = option.value
                         filterCallback()
                       }
-                    "
-                  />
+                    " />
                 </ButtonGroup>
               </template>
             </Column>
             <Column field="id" header="ID" sortable filter filterMatchMode="contains" :showFilterMenu="false">
               <template #filter="{ filterModel, filterCallback }">
-                <InputText
-                  v-model="filterModel.value"
-                  class="w-full"
-                  placeholder="ID"
-                  @input="filterCallback()"
-                />
+                <InputText v-model="filterModel.value" class="w-full" placeholder="ID" @input="filterCallback()" />
               </template>
             </Column>
             <Column header="Actions" style="width: 14rem">
               <template #body="{ data }">
                 <div class="flex flex-wrap gap-2">
-                  <Button
-                    :label="data.active ? 'Deactivate' : 'Activate'"
-                    severity="secondary"
-                    outlined
-                    size="small"
-                    :loading="updatePerson.isPending.value"
-                    @click="toggleActive(data)"
-                  />
-                  <Button
-                    label="Remove"
-                    icon="pi pi-trash"
-                    severity="danger"
-                    outlined
-                    size="small"
-                    :loading="deletePerson.isPending.value"
-                    @click="removePerson(data.id)"
-                  />
+                  <Button :label="data.active ? 'Deactivate' : 'Activate'" severity="secondary" outlined size="small"
+                    :loading="updatePerson.isPending.value" @click="toggleActive(data)" />
+                  <Button label="Remove" icon="pi pi-trash" severity="danger" outlined size="small"
+                    :loading="deletePerson.isPending.value" @click="removePerson(data.id)" />
                 </div>
               </template>
             </Column>
